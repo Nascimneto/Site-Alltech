@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Serviço — ALLTECH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="header-placeholder"></div>
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="../index.html">Início</a>
+      <i class="ti ti-chevron-right" style="font-size:11px"></i>
+      <span>Serviços</span>
+      <i class="ti ti-chevron-right" style="font-size:11px"></i>
+      <span id="svc-breadcrumb">Serviço</span>
+    </div>
+    <div class="eyebrow">Serviço</div>
+    <h1 id="svc-title">Carregando...</h1>
+  </div>
+</div>
+<section class="section bg-white">
+  <div class="container">
+    <div class="svc-detail-grid">
+      <div class="svc-detail-body">
+        <div id="svc-hero-img-wrap" style="display:none" class="svc-hero-img">
+          <img id="svc-hero-img" src="" alt="">
+        </div>
+        <p id="svc-body"></p>
+        <a href="contacto.html" class="btn btn-primary" style="margin-top:24px"><i class="ti ti-mail"></i> Pedir Orçamento</a>
+      </div>
+      <div class="svc-detail-sidebar">
+        <div class="svc-detail-card">
+          <div class="svc-detail-icon" id="svc-icon"></div>
+          <h3>Precisa deste serviço?</h3>
+          <p>Fale connosco para um orçamento personalizado.</p>
+          <a href="contacto.html" class="btn btn-primary" style="width:100%;margin-top:12px;justify-content:center">Contactar</a>
+        </div>
+        <div class="svc-all-list">
+          <h4>Todos os Serviços</h4>
+          <div id="svc-all-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="footer-placeholder"></div>
+<div class="toast" id="toast"></div>
+<script src="../js/data.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  var params = new URLSearchParams(window.location.search);
+  var id = params.get("s");
+  var svc = SITE.services.find(function(s){ return s.id === id; });
+  if(!svc && SITE.services.length) svc = SITE.services[0];
+  if(!svc) return;
+  document.title = svc.title + " — ALLTECH";
+  document.getElementById("svc-title").textContent = svc.title;
+  document.getElementById("svc-breadcrumb").textContent = svc.title;
+  document.getElementById("svc-body").textContent = svc.body;
+  document.getElementById("svc-icon").innerHTML = '<i class="ti ' + svc.icon + '"></i>';
+  if (svc.img) {
+    document.getElementById("svc-hero-img").src = svc.img;
+    document.getElementById("svc-hero-img-wrap").style.display = "block";
+  }
+  document.getElementById("svc-all-list").innerHTML = SITE.services.map(function(s){
+    return '<a href="servico.html?s=' + s.id + '" class="svc-all-btn' + (s.id===id?' active':'') + '">'
+      + '<i class="ti ' + s.icon + '"></i>' + s.title + '</a>';
+  }).join("");
+});
+</script>
+</body></html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Contacto — ALLTECH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="header-placeholder"></div>
+<div class="page-hero">
+  <div class="container">
+    <div class="eyebrow">Contacto</div>
+    <h1 id="ct-title"></h1>
+    <p id="ct-subtitle"></p>
+  </div>
+</div>
+<section class="section bg-white">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-form">
+        <h2>Envie-nos uma Mensagem</h2>
+        <form id="contact-form" onsubmit="submitForm(event)">
+          <div class="form-row">
+            <div class="fg"><label>Nome *</label><input type="text" id="cf-name" placeholder="O seu nome completo" required></div>
+            <div class="fg"><label>Email *</label><input type="email" id="cf-email" placeholder="email@empresa.com" required></div>
+          </div>
+          <div class="form-row">
+            <div class="fg"><label>Telefone</label><input type="tel" id="cf-phone" placeholder="+238 000 00 00"></div>
+            <div class="fg"><label>Assunto</label><input type="text" id="cf-subject" placeholder="Como podemos ajudar?"></div>
+          </div>
+          <div class="fg"><label>Mensagem *</label><textarea id="cf-msg" rows="5" placeholder="Descreva a sua necessidade..." required></textarea></div>
+          <button type="submit" class="btn btn-primary" style="width:100%"><i class="ti ti-send"></i> Enviar Mensagem</button>
+        </form>
+        <div id="form-ok" style="display:none" class="form-success">
+          <i class="ti ti-circle-check"></i><h3>Mensagem enviada!</h3><p>Entraremos em contacto brevemente.</p>
+        </div>
+      </div>
+      <div class="contact-info">
+        <h2>Informações de Contacto</h2>
+        <div id="ct-items"></div>
+        <div class="social-wrap"><h4>Redes Sociais</h4><div class="social-icons" id="ct-social"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="footer-placeholder"></div>
+<div class="toast" id="toast"></div>
+<script src="../js/data.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  var c = SITE.contact;
+  document.getElementById("ct-title").textContent = c.title;
+  document.getElementById("ct-subtitle").textContent = c.subtitle;
+  document.getElementById("ct-items").innerHTML = c.items.map(function(it){
+    return '<div class="ct-item"><div class="ct-icon"><i class="ti ' + it.icon + '"></i></div>'
+      + '<div><div class="ct-label">' + it.label + '</div><div class="ct-value">' + it.value + '</div></div></div>';
+  }).join("");
+  document.getElementById("ct-social").innerHTML = c.social.map(function(s){
+    return '<a href="' + s.url + '" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="' + s.label + '"><i class="ti ' + s.icon + '"></i></a>';
+  }).join("");
+});
+window.submitForm = function(e){
+  e.preventDefault();
+  var c = SITE.contact;
+  var btn = document.querySelector('#contact-form button[type="submit"]');
+  var originalBtnHtml = btn.innerHTML;
+
+  var payload = {
+    nome:     document.getElementById('cf-name').value,
+    email:    document.getElementById('cf-email').value,
+    telefone: document.getElementById('cf-phone').value,
+    assunto:  document.getElementById('cf-subject').value || 'Contacto via site ALLTECH',
+    mensagem: document.getElementById('cf-msg').value
+  };
+
+  /* ════════════════════════════════════════════════════════
+     PARA ONDE VAI O EMAIL — configurável no Admin → Contacto
+     ════════════════════════════════════════════════════════
+     Se SITE.contact.formEndpoint estiver preenchido (ex:
+     "https://formspree.io/f/xxxxxxx"), a mensagem é enviada
+     a sério por email via Formspree, para SITE.contact.formEmail.
+
+     Se formEndpoint estiver vazio, usa um link "mailto:" como
+     alternativa — abre o programa de email do visitante já
+     preenchido (menos fiável, mas funciona sem configuração).
+     ════════════════════════════════════════════════════════ */
+
+  if (c.formEndpoint) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite"></i> A enviar...';
+    fetch(c.formEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name: payload.nome, email: payload.email, phone: payload.telefone,
+        subject: payload.assunto, message: payload.mensagem,
+        _replyto: payload.email
+      })
+    }).then(function(res){
+      if (res.ok) {
+        document.getElementById('contact-form').style.display = 'none';
+        document.getElementById('form-ok').style.display = 'flex';
+      } else {
+        throw new Error('Falha no envio');
+      }
+    }).catch(function(){
+      btn.disabled = false;
+      btn.innerHTML = originalBtnHtml;
+      alert('Não foi possível enviar agora. Tente novamente ou contacte por telefone/email.');
+    });
+  } else {
+    /* Fallback: abrir programa de email com tudo preenchido */
+    var body = 'Nome: ' + payload.nome + '%0D%0A' +
+               'Email: ' + payload.email + '%0D%0A' +
+               'Telefone: ' + (payload.telefone || '-') + '%0D%0A%0D%0A' +
+               payload.mensagem;
+    window.location.href = 'mailto:' + (c.formEmail || '') +
+      '?subject=' + encodeURIComponent(payload.assunto) + '&body=' + body;
+    document.getElementById('contact-form').style.display = 'none';
+    document.getElementById('form-ok').style.display = 'flex';
+  }
+};
+</script>
+<style>@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}</style>
+</body></html>

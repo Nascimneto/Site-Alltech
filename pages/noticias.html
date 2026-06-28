@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Notícias — ALLTECH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="header-placeholder"></div>
+<div class="page-hero">
+  <div class="container">
+    <div class="eyebrow">Blog</div>
+    <h1 id="news-page-title">Notícias ALLTECH</h1>
+    <p>Fique por dentro do mundo da tecnologia</p>
+  </div>
+</div>
+<section class="section bg-white">
+  <div class="container">
+    <div class="news-filters" id="news-filters"></div>
+    <div class="news-grid" id="news-grid-full" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+  </div>
+</section>
+<div id="footer-placeholder"></div>
+<div class="toast" id="toast"></div>
+<script src="../js/data.js"></script>
+<script src="../js/layout.js"></script>
+<script>
+var activeCat = "Todas";
+document.addEventListener("DOMContentLoaded", function(){
+  var cats = ["Todas"].concat(SITE.news.map(function(n){return n.category;}).filter(function(v,i,a){return a.indexOf(v)===i;}));
+  function renderFilters(){
+    document.getElementById("news-filters").innerHTML = cats.map(function(c){
+      return '<button class="filter-btn' + (c===activeCat?' active':'') + '" onclick="filterNews(\'' + c + '\')">' + c + '</button>';
+    }).join("");
+  }
+  window.filterNews = function(cat){
+    activeCat = cat; renderFilters();
+    var items = cat==="Todas" ? SITE.news : SITE.news.filter(function(n){return n.category===cat;});
+    renderGrid(items);
+  };
+  function renderGrid(items){
+    document.getElementById("news-grid-full").innerHTML = items.map(function(n){
+      var imgHtml = n.img
+        ? '<div class="news-card-img"><img src="' + n.img + '" alt="' + n.title + '"></div>'
+        : '<div class="news-card-img news-card-img-placeholder"><i class="ti ti-news"></i></div>';
+      return '<div class="news-card" onclick="openNews(' + n.id + ')">'
+        + imgHtml
+        + '<div class="news-cat">' + n.category + '</div>'
+        + '<h3>' + n.title + '</h3><p>' + n.summary + '</p>'
+        + '<div class="news-foot"><span class="news-date"><i class="ti ti-calendar"></i> ' + n.date + '</span>'
+        + '<span class="news-more">Ler mais <i class="ti ti-arrow-right"></i></span></div></div>';
+    }).join("") || '<div class="empty-state"><i class="ti ti-news-off"></i><p>Sem artigos nesta categoria.</p></div>';
+  }
+  window.openNews = function(id){
+    var n=SITE.news.find(function(x){return x.id===id;}); if(!n)return;
+    var ov=document.createElement("div"); ov.className="news-modal-overlay";
+    ov.innerHTML='<div class="news-modal"><button class="news-modal-close" onclick="this.closest(\'.news-modal-overlay\').remove()"><i class="ti ti-x"></i></button>'
+      +'<div class="news-cat" style="margin-bottom:12px">'+n.category+'</div>'
+      +'<h2>'+n.title+'</h2><div class="news-date" style="margin:12px 0 20px"><i class="ti ti-calendar"></i> '+n.date+'</div>'
+      +'<p style="line-height:1.8;color:#444">'+n.body+'</p></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener("click",function(e){if(e.target===ov)ov.remove();});
+  };
+  renderFilters(); renderGrid(SITE.news);
+});
+</script>
+</body></html>

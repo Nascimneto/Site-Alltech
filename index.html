@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ALLTECH — Soluções Tecnológicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="header-placeholder"></div>
+
+<section class="hero" id="hero">
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-slides" id="hero-slides"></div>
+  <button class="hero-nav hero-prev" onclick="prevSlide()"><i class="ti ti-chevron-left"></i></button>
+  <button class="hero-nav hero-next" onclick="nextSlide()"><i class="ti ti-chevron-right"></i></button>
+  <div class="hero-dots" id="hero-dots"></div>
+</section>
+
+<section class="section bg-white">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">Os Nossos Serviços</div>
+      <h2>Tecnologia a Serviço do Seu Negócio</h2>
+      <p>Soluções completas de TI, da infraestrutura à segurança</p>
+    </div>
+    <div class="services-grid" id="services-grid"></div>
+  </div>
+</section>
+
+<section class="section bg-dark">
+  <div class="container">
+    <div class="section-header light">
+      <div class="eyebrow">Porquê Escolher-nos</div>
+      <h2>A Diferença ALLTECH</h2>
+    </div>
+    <div class="why-grid" id="why-grid"></div>
+  </div>
+</section>
+
+<section class="section bg-white">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">Blog & Notícias</div>
+      <h2>Últimas Notícias</h2>
+    </div>
+    <div class="news-grid" id="news-grid"></div>
+    <div style="text-align:center;margin-top:32px">
+      <a href="./pages/noticias.html" class="btn btn-outline">Ver Todas as Notícias</a>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-light partners-strip">
+  <div class="container">
+    <div class="section-header">
+      <div class="eyebrow">Parceiros</div>
+      <h2 id="partners-home-title">Os Nossos Parceiros</h2>
+    </div>
+    <div class="partner-logos" id="partner-logos"></div>
+    <div style="text-align:center;margin-top:24px">
+      <a href="./pages/parceiros.html" class="btn btn-outline">Ver Todos os Parceiros</a>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <h2 id="cta-text"></h2>
+    <a href="./pages/contacto.html" class="btn btn-white"><i class="ti ti-mail"></i> Entrar em Contacto</a>
+  </div>
+</section>
+
+<div id="footer-placeholder"></div>
+<div class="toast" id="toast"></div>
+<script src="./js/data.js"></script>
+<script src="./js/layout.js"></script>
+<script>
+/* Converte "#rrggbb" para "rgba(r,g,b,alpha)" — usado para a cor do
+   banner ficar semitransparente sobre as imagens dos serviços. */
+function hexToRgba(hex,alpha){
+  hex=(hex||"#0A1628").replace("#","");
+  var r=parseInt(hex.substring(0,2),16),g=parseInt(hex.substring(2,4),16),b=parseInt(hex.substring(4,6),16);
+  return"rgba("+r+","+g+","+b+","+alpha+")";
+}
+/* Slideshow de imagens dos serviços (SITE.services[].img, definidas
+   no Admin → Serviços) por trás do banner principal. Roda sozinho,
+   independente dos slides de texto. Sem imagens configuradas, fica
+   apenas o fundo escuro definido em .hero (CSS). */
+var bgIdx=0,bgTimer;
+function renderHeroBg(){
+  var el=document.getElementById("hero-bg"); if(!el)return;
+  var srcs=(SITE.heroBgImages&&SITE.heroBgImages.length)
+    ? SITE.heroBgImages
+    : SITE.services.filter(function(s){return s.img;}).map(function(s){return s.img;});
+  if(!srcs.length){ el.innerHTML=""; clearInterval(bgTimer); return; }
+  el.innerHTML=srcs.map(function(src,i){
+    return'<img class="hero-bg-img'+(i===0?' active':'')+'" src="'+resolveImgPath(src)+'" alt="">';
+  }).join("");
+  bgIdx=0;
+  clearInterval(bgTimer);
+  if(srcs.length>1){
+    bgTimer=setInterval(function(){
+      var els=el.querySelectorAll(".hero-bg-img");
+      els[bgIdx].classList.remove("active");
+      bgIdx=(bgIdx+1)%els.length;
+      els[bgIdx].classList.add("active");
+    },4500);
+  }
+}
+var slideIdx=0,slideTimer;
+function renderHero(){
+  var s=SITE.hero,c=document.getElementById("hero-slides"),d=document.getElementById("hero-dots");
+  if(!c)return;
+  c.innerHTML=s.map(function(sl,i){
+    var logoHero = SITE.geral.logoImg
+      ? '<div class="hero-logo"><img src="' + SITE.geral.logoImg + '" alt="' + SITE.geral.siteName + '"></div>'
+      : '';
+    return'<div class="hero-slide'+(i===0?' active':'')+'" style="background:'+hexToRgba(sl.color,0.82)+'">'
+      +'<div class="hero-slide-inner container">'
+      +logoHero
+      +'<div class="hero-eyebrow">Bem-vindo à ALLTECH</div>'
+      +'<h1 class="hero-title">'+sl.title+'</h1>'
+      +'<p class="hero-sub">'+sl.subtitle+'</p>'
+      +'<div class="hero-btns">'
+      +'<a href="./pages/servico.html?s='+SITE.services[0].id+'" class="btn-hero">'+sl.btn+'</a>'
+      +'<a href="./pages/contacto.html" class="btn-ghost">'+sl.btn2+'</a>'
+      +'</div></div></div>';
+  }).join("");
+  d.innerHTML=s.map(function(_,i){
+    return'<button class="hero-dot'+(i===0?' active':'')+'" onclick="goSlide('+i+')"></button>';
+  }).join("");
+  clearInterval(slideTimer);
+  slideTimer=setInterval(function(){goSlide(slideIdx+1);},5500);
+}
+function goSlide(n){
+  var sl=document.querySelectorAll(".hero-slide"),dt=document.querySelectorAll(".hero-dot");
+  sl.forEach(function(x){x.classList.remove("active");}); dt.forEach(function(x){x.classList.remove("active");});
+  slideIdx=(n+sl.length)%sl.length;
+  sl[slideIdx].classList.add("active"); dt[slideIdx].classList.add("active");
+}
+function nextSlide(){goSlide(slideIdx+1);}
+function prevSlide(){goSlide(slideIdx-1);}
+function renderServices(){
+  var el=document.getElementById("services-grid"); if(!el)return;
+  el.innerHTML=SITE.services.map(function(s){
+    return'<a href="./pages/servico.html?s='+s.id+'" class="svc-card">'
+      +'<div class="svc-icon-box"><i class="ti '+s.icon+'"></i></div>'
+      +'<h3>'+s.title+'</h3><p>'+s.short+'</p>'
+      +'<span class="svc-more">Saber mais <i class="ti ti-arrow-right"></i></span></a>';
+  }).join("");
+}
+function renderWhy(){
+  var el=document.getElementById("why-grid"); if(!el)return;
+  el.innerHTML=SITE.why.map(function(w){
+    return'<div class="why-card"><div class="why-icon"><i class="ti '+w.icon+'"></i></div>'
+      +'<h3>'+w.title+'</h3><p>'+w.desc+'</p></div>';
+  }).join("");
+}
+function renderNews(){
+  var el=document.getElementById("news-grid"); if(!el)return;
+  el.innerHTML=SITE.news.slice(0,3).map(function(n){
+    return'<div class="news-card" onclick="openNews('+n.id+')">'
+      +'<div class="news-cat">'+n.category+'</div>'
+      +'<h3>'+n.title+'</h3><p>'+n.summary+'</p>'
+      +'<div class="news-foot"><span class="news-date"><i class="ti ti-calendar"></i> '+n.date+'</span>'
+      +'<span class="news-more">Ler mais <i class="ti ti-arrow-right"></i></span></div></div>';
+  }).join("");
+}
+function renderPartners(){
+  var el=document.getElementById("partner-logos"); if(!el)return;
+  el.innerHTML=SITE.partners.list.map(function(p){
+    return'<a href="'+p.url+'" target="_blank" rel="noopener noreferrer" class="partner-logo">'
+      +'<i class="ti '+p.icon+'"></i><span>'+p.name+'</span></a>';
+  }).join("");
+  document.getElementById("partners-home-title").textContent=SITE.partners.title;
+}
+function openNews(id){
+  var n=SITE.news.find(function(x){return x.id===id;}); if(!n)return;
+  var ov=document.createElement("div"); ov.className="news-modal-overlay";
+  ov.innerHTML='<div class="news-modal"><button class="news-modal-close" onclick="this.closest(\'.news-modal-overlay\').remove()"><i class="ti ti-x"></i></button>'
+    +'<div class="news-cat" style="margin-bottom:12px">'+n.category+'</div>'
+    +'<h2>'+n.title+'</h2><div class="news-date" style="margin:12px 0 20px"><i class="ti ti-calendar"></i> '+n.date+'</div>'
+    +'<p style="line-height:1.8;color:#444">'+n.body+'</p></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){if(e.target===ov)ov.remove();});
+}
+document.addEventListener("DOMContentLoaded",function(){
+  document.getElementById("cta-text").textContent=SITE.geral.ctaText;
+  renderHeroBg(); renderHero(); renderServices(); renderWhy(); renderNews(); renderPartners();
+});
+</script>
+</body>
+</html>
